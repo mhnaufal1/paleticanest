@@ -1,0 +1,88 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<section class="dashboard">
+
+    <div class="dashboard-header">
+        <h1>Halo, {{ user.username }} 👋</h1>
+        <p>Selamat datang kembali di Paletica Nest</p>
+    </div>
+
+    <!-- STAT CARDS -->
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <h3>Total Generate</h3>
+            <p class="stat-number">{{ user.usage_count }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Status Akun</h3>
+            <p class="stat-badge">Unlimited Access</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Palet Disimpan</h3>
+            <p class="stat-number">0</p>
+        </div>
+
+    </div>
+
+    <!-- CHART -->
+    <div class="chart-card">
+        <h2>Aktivitas 7 Hari Terakhir</h2>
+        <canvas id="usageChart"></canvas>
+    </div>
+
+</section>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    const usageData = {{ usage_data | tojson }};
+
+    const ctx = document.getElementById('usageChart').getContext('2d');
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"],
+            datasets: [{
+                label: "Generate",
+                data: usageData,
+                borderColor: "#6366f1",
+                backgroundColor: "rgba(99,102,241,0.15)",
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    labels: {
+                        color: getComputedStyle(document.body)
+                            .getPropertyValue('--text-main')
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    ticks: {
+                        color: getComputedStyle(document.body)
+                            .getPropertyValue('--text-main')
+                    }
+                },
+                y: {
+                    ticks: {
+                        color: getComputedStyle(document.body)
+                            .getPropertyValue('--text-main')
+                    }
+                }
+            }
+        }
+    });
+</script>
+
+{% endblock %}

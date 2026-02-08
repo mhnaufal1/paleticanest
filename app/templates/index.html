@@ -1,0 +1,461 @@
+{% extends "layout.html" %}
+
+{% block title %}Paletica Nest | AI Color Ecosystem{% endblock %}
+
+{% block content %}
+
+    <!-- 1. NAVBAR -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="#" class="logo">
+                <i class="fa-solid fa-layer-group"></i> Paletica <span>Nest</span>
+            </a>
+            
+            <!-- Tombol Burger untuk Mobile -->
+            <button id="hamburgerBtn" class="hamburger-btn" aria-label="Menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <!-- Menu Links (Desktop & Mobile Wrapper) -->
+            <div class="nav-menu" id="navMenu">
+                <ul class="nav-links">
+                    <li><a href="#hero" class="active">Generator</a></li>
+                    <li><a href="#ui-preview">UI Preview</a></li>
+                    <li><a href="#image-tool">Copilot</a></li>
+                    <li><a href="#typography">Typography</a></li>
+                    <li><a href="#contrast">Contrast</a></li>
+                </ul>
+
+
+        <div class="nav-right">
+
+            {% if current_user.is_authenticated %}
+            <div class="user-menu">
+
+                <button class="user-btn" id="userToggle">
+                    <i class="fa-solid fa-user"></i>
+                    <span>{{ current_user.username }}</span>
+                    <i class="fa-solid fa-chevron-down small-icon"></i>
+                </button>
+
+                <div class="user-dropdown" id="userDropdown">
+                    <a href="/dashboard">
+                        <i class="fa-solid fa-chart-line"></i> Dashboard
+                    </a>
+                    <a href="/logout">
+                        <i class="fa-solid fa-right-from-bracket"></i> Logout
+                    </a>
+                </div>
+
+            </div>
+            {% else %}
+                <a href="/login" class="btn-login">Login</a>
+            {% endif %}
+
+        </div>
+
+        
+
+                <div class="nav-actions">
+                    <button id="themeToggle" class="btn-icon" aria-label="Toggle Dark Mode">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                    <!-- Link History Smooth Scroll -->
+                    <a href="#history" class="btn-small">Riwayat</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 2. HERO SECTION (GENERATOR UTAMA) -->
+    <section id="hero" class="hero-section">
+        <div class="container hero-container">
+            
+            <!-- Judul & Deskripsi -->
+            <div class="hero-content text-center">
+                <div class="badge-ai"><i class="fa-solid fa-sparkles"></i>Paletica Nest didukung AI</div>
+                
+                <h1 class="hero-title">
+                    Warna yang <span id="typingText" class="highlight-text"></span><span class="cursor">|</span>
+                </h1>
+                
+                <p class="hero-desc">
+                    Deskripsikan nuansa brand, emosi, atau proyek Anda. AI akan meracik palet warna harmonis, 
+                    filosofi mendalam, dan sistem desain yang konsisten.
+                </p>
+            </div>
+
+            <!-- Kartu Input Generator -->
+            <div class="generator-card glass-effect">
+                <div class="input-area">
+                    <textarea id="themeInput" placeholder="Ceritakan ide desainmu... (Contoh: Website travel jepang dengan nuansa sakura dan kayu minimalis)" rows="3"></textarea>
+                </div>
+                
+                <div class="generator-actions">
+                    <!-- Dropdown Mode Warna -->
+                    <div class="select-wrapper">
+                        <i class="fa-solid fa-palette icon-select"></i>
+                        <select id="modeInput">
+                            <option value="any">✨ Auto Harmony</option>
+                            <option value="analogous">🎨 Analogous</option>
+                            <option value="complementary">🔥 Complementary</option>
+                            <option value="split-complementary">✌️ Split Comp.</option>
+                            <option value="triadic">🔺 Triadic</option>
+                            <option value="pastel">🌸 Pastel</option>
+                            <option value="monochromatic">⚫ Monochromatic</option>
+                            <option value="earth-tone">🍂 Earth Tone</option>
+                        </select>
+                    </div>
+                    <!-- Tombol Generate -->
+                    <button onclick="generatePalette()" id="genBtn" class="btn-primary">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> <span class="btn-text">Generate</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Chip Saran Prompt -->
+            <div class="suggestions">
+                <span>Coba prompt:</span>
+                <button class="chip" onclick="setInput('Modern SaaS Dashboard Dark Mode')">💻 SaaS Dark</button>
+                <button class="chip" onclick="setInput('Retro Coffee Shop 90s')">☕ Retro 90s</button>
+                <button class="chip" onclick="setInput('Luxury Gold Skincare')">✨ Luxury Gold</button>
+                <button class="chip" onclick="setInput('Cyberpunk Neon City')">🤖 Cyberpunk</button>
+            </div>
+
+            <!-- AREA HASIL GENERATE (Disembunyikan Awalnya) -->
+            <div id="resultArea" class="result-container hidden">
+                <!-- Header Hasil -->
+                <div class="result-header">
+                    <div class="header-info">
+                        <h2 id="paletteTitle">Loading...</h2>
+                        <small id="paletteMeta" class="text-muted">Mode: Auto</small>
+                    </div>
+                    <div class="result-actions">
+                        <button onclick="openExportModal()" class="btn-outline">
+                            <i class="fa-solid fa-code"></i> Export
+                        </button>
+                        <button onclick="downloadPaletteStrip()" class="btn-outline">
+                            <i class="fa-solid fa-download"></i> PNG
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Strip Warna Utama -->
+                <div class="palette-strip-wrapper">
+                    <div class="palette-strip" id="colorContainer"></div>
+                </div>
+
+                <!-- Kartu Filosofi -->
+                <div class="philosophy-box">
+                    <div class="icon-box"><i class="fa-solid fa-quote-left"></i></div>
+                    <div class="text-box">
+                        <h3>Filosofi Warna</h3>
+                        <p id="philosophyText">...</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- 3. SECTION: UI PREVIEW (MOCKUP WEBSITE) -->
+    <section id="ui-preview" class="section-preview">
+        <div class="container">
+            <div class="section-header-row">
+                <div class="header-left">
+                    <h2>Visualisasi UI</h2>
+                    <p>Lihat penerapan warna pada komponen nyata.</p>
+                </div>
+                
+                <!-- Filter Simulasi Mata -->
+                <div class="header-right">
+                    <div class="vision-control">
+                        <label><i class="fa-regular fa-eye"></i> Mode Mata:</label>
+                        <select id="visionSelect" class="vision-dropdown">
+                            <option value="normal">Normal</option>
+                            <option value="protanopia">Protanopia (Merah)</option>
+                            <option value="deuteranopia">Deuteranopia (Hijau)</option>
+                            <option value="tritanopia">Tritanopia (Biru)</option>
+                            <option value="achromatopsia">Monokrom</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Jendela Mockup -->
+            <div class="mockup-window" id="uiMockup">
+                <div class="mockup-header">
+                    <div class="traffic-lights">
+                        <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+                    </div>
+                    <div class="mockup-address">paleticanest.com/preview</div>
+                </div>
+                <div class="mockup-body">
+                    <aside class="mockup-sidebar">
+                        <div class="mockup-logo-area">
+                            <div class="circle-logo"></div>
+                            <span class="line-text w-50"></span>
+                        </div>
+                        <div class="mockup-menu">
+                            <div class="menu-item active"></div>
+                            <div class="menu-item"></div>
+                            <div class="menu-item"></div>
+                            <div class="menu-item"></div>
+                        </div>
+                    </aside>
+                    <main class="mockup-content">
+                        <div class="mockup-hero-text">
+                            <h1 class="mockup-h1">Heading Utama</h1>
+                            <p class="mockup-p">Ini adalah contoh teks paragraf untuk menguji keterbacaan kontras warna background dan teks.</p>
+                            <div class="mockup-buttons">
+                                <button class="mockup-btn primary">Primary Action</button>
+                                <button class="mockup-btn secondary">Secondary</button>
+                            </div>
+                        </div>
+                        <div class="mockup-cards">
+                            <div class="m-card">
+                                <div class="card-img"></div>
+                                <div class="card-line"></div>
+                            </div>
+                            <div class="m-card">
+                                <div class="card-img"></div>
+                                <div class="card-line"></div>
+                            </div>
+                            <div class="m-card highlight">
+                                <div class="card-img"></div>
+                                <div class="card-line"></div>
+                            </div>
+                        </div>
+                    </main>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. SECTION: DESIGN COPILOT & EXTRACTOR -->
+    <section id="image-tool" class="section-tool bg-alt">
+        <div class="container">
+            <div class="section-header text-left">
+                <div class="badge-ai" style="margin-bottom: 15px;">AI Powered</div>
+                <h3>Design Copilot & Extractor</h3>
+                <p>Upload desain poster atau UI Anda. AI akan memberikan kritik desain profesional dan mengekstrak filosofi warnanya.</p>
+            </div>
+
+            <div class="copilot-grid">
+                <!-- Kolom Kiri: Upload Area -->
+                <div class="copilot-left">
+                    <div class="upload-zone" id="dropZone">
+                        <div class="upload-content">
+                            <div class="upload-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+                            <p>Drag & Drop atau <strong>klik disini</strong></p>
+                            <input type="file" id="imageInput" accept="image/*" hidden>
+                        </div>
+                        <img id="imagePreview" class="hidden" alt="Preview">
+                        
+                        <div id="imageLoading" class="hidden mt-3 text-center">
+                            <div class="pulse-loader"></div>
+                            <small>AI sedang menganalisis...</small>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Kolom Kanan: Hasil Analisis -->
+                <div class="copilot-right hidden" id="extractedResultPanel">
+                    <div class="ai-analysis-card">
+                        <div class="score-wrapper">
+                            <span class="score-val" id="designScore">0</span>
+                            <span class="score-label">Skor</span>
+                        </div>
+                        <div class="critique-wrapper">
+                            <h4><i class="fa-solid fa-robot"></i> Analisis AI</h4>
+                            <p id="designCritique" class="text-muted">...</p>
+                        </div>
+                    </div>
+
+                    <div class="suggestions-box">
+                        <h5><i class="fa-solid fa-list-check"></i> Saran Perbaikan:</h5>
+                        <ul id="designSuggestions" class="check-list"></ul>
+                    </div>
+
+                    <div class="extracted-palette-box">
+                        <h5>Palet Terdeteksi</h5>
+                        <div id="extractedColors" class="color-list-vertical"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. SECTION: TYPOGRAPHY PLAYGROUND -->
+    <section id="typography" class="section-tool">
+        <div class="container">
+            <div class="section-header text-center">
+                <h3 class="serif-title">Typography Playground</h3>
+                <p>Uji kecocokan font dengan palet warna Anda.</p>
+            </div>
+
+            <div class="typo-layout">
+                <!-- Sidebar Kontrol Font -->
+                <div class="typo-sidebar card-glass">
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-heading"></i> Font Judul</label>
+                        <div class="select-wrapper">
+                            <select id="fontHeading" class="font-select">
+                                <optgroup label="Modern Sans">
+                                    <option value="'Outfit', sans-serif">Outfit</option>
+                                    <option value="'Plus Jakarta Sans', sans-serif">Plus Jakarta Sans</option>
+                                    <option value="'Inter', sans-serif">Inter</option>
+                                    <option value="'Montserrat', sans-serif">Montserrat</option>
+                                </optgroup>
+                                <optgroup label="Elegant Serif">
+                                    <option value="'Playfair Display', serif" selected>Playfair Display</option>
+                                    <option value="'Merriweather', serif">Merriweather</option>
+                                    <option value="'Lora', serif">Lora</option>
+                                    <option value="'Cinzel', serif">Cinzel</option>
+                                </optgroup>
+                                <optgroup label="Display">
+                                    <option value="'Oswald', sans-serif">Oswald</option>
+                                    <option value="'Pacifico', cursive">Pacifico</option>
+                                </optgroup>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-align-left"></i> Font Isi</label>
+                        <div class="select-wrapper">
+                            <select id="fontBody" class="font-select">
+                                <option value="'Inter', sans-serif" selected>Inter</option>
+                                <option value="'Lato', sans-serif">Lato</option>
+                                <option value="'Open Sans', sans-serif">Open Sans</option>
+                                <option value="'Lora', serif">Lora</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Preview Typography -->
+                <div class="typo-preview-area card-glass" id="typoCard">
+                    <div class="typo-content">
+                        <h2 id="previewHeading" contenteditable="true">Visual Design is Power.</h2>
+                        <p id="previewBody" contenteditable="true">
+                            Typography is the art and technique of arranging type to make written language legible, readable, and appealing when displayed.
+                        </p>
+                        <button class="mockup-btn mt-3" style="pointer-events: none;">Contoh Tombol</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. SECTION: CONTRAST CHECKER -->
+    <section id="contrast" class="section-tool bg-dark-section">
+        <div class="container">
+            <div class="section-header text-center text-white">
+                <h3><i class="fa-regular fa-eye"></i> Contrast Checker</h3>
+                <p class="opacity-70">Pastikan desain inklusif dan terbaca (WCAG).</p>
+            </div>
+
+            <div class="contrast-wrapper">
+                <div class="contrast-controls">
+                    <div class="color-input-group">
+                        <label>Warna Teks</label>
+                        <div class="color-picker-custom">
+                            <input type="color" id="fgColor" value="#ffffff">
+                            <input type="text" id="fgText" value="#ffffff">
+                        </div>
+                    </div>
+
+                    <button id="swapColors" class="btn-icon-circle" title="Tukar Warna">
+                        <i class="fa-solid fa-arrow-right-arrow-left"></i>
+                    </button>
+
+                    <div class="color-input-group">
+                        <label>Warna Background</label>
+                        <div class="color-picker-custom">
+                            <input type="color" id="bgColor" value="#121212">
+                            <input type="text" id="bgText" value="#121212">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="contrast-preview-box" id="contrastPreviewBox">
+                    <h4>The quick brown fox jumps over the lazy dog.</h4>
+                    <p>Contoh teks paragraf kecil untuk menguji keterbacaan.</p>
+                </div>
+
+                <div class="contrast-scores">
+                    <div class="score-card">
+                        <span>Ratio</span>
+                        <strong id="contrastRatio">21.00</strong>
+                    </div>
+                    <div class="score-card">
+                        <span>AA Normal</span>
+                        <strong class="pass" id="wcagAA">PASS</strong>
+                    </div>
+                    <div class="score-card">
+                        <span>AAA Large</span>
+                        <strong class="pass" id="wcagAAA">PASS</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER (Riwayat Tidak Melar) -->
+    <footer id="history">
+        <div class="container footer-content">
+            <div class="footer-left">
+                <h4>PaleticaNest</h4>
+                <p>Membantu desainer menciptakan visual yang lebih baik dengan kekuatan AI dan prinsip IMK.</p>
+                <p class="copyright">&copy; 2025 Tugas Akhir IMK.</p>
+            </div>
+            
+            <!-- Wrapper Riwayat dengan Scroll -->
+            <div class="footer-right">
+                <div class="footer-header">
+                    <h5>Riwayat Terakhir</h5>
+                    <button onclick="clearHistory()" class="btn-link-danger">Hapus</button>
+                </div>
+                
+                <div class="history-scroll-area">
+                    <ul id="historyListFooter" class="history-list">
+                        <li class="empty">Belum ada riwayat.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL EXPORT (FIXED CLOSE BUTTON) -->
+    <div id="exportModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Export Palette</h3>
+                <!-- Tombol Close yang Diperbaiki -->
+                <button type="button" onclick="closeExportModal()" class="close-btn" aria-label="Close Modal">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="switchTab('css')">CSS</button>
+                    <button class="tab-btn" onclick="switchTab('tailwind')">Tailwind</button>
+                    <button class="tab-btn" onclick="switchTab('json')">JSON</button>
+                </div>
+                <div class="code-area">
+                    <pre id="codeDisplay">Loading...</pre>
+                    <button onclick="copyCode()" class="copy-code-btn"><i class="fa-regular fa-copy"></i> Salin Kode</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toastBox"></div>
+
+    <!-- Scripts -->
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/color-thief/2.3.0/color-thief.umd.js"></script>
+
+{% endblock %}

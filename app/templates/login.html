@@ -1,0 +1,45 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="auth-wrapper">
+
+    <!-- Animated Background Glow -->
+    <div class="auth-bg"></div>
+
+    <div class="auth-card-modern">
+
+        <div class="auth-header">
+            <h2>Selamat Datang</h2>
+            <p>Masuk ke Paletica Nest</p>
+        </div>
+
+        <form method="POST" class="auth-form">
+
+            <div class="input-group">
+                <input type="text" name="username" required>
+                <label>Username</label>
+            </div>
+
+            <div class="input-group password-group">
+                <input type="password" name="password" id="passwordField" required>
+                <label>Password</label>
+                <span class="toggle-password" onclick="togglePassword()">
+                    <i class="fa-solid fa-eye"></i>
+                </span>
+            </div>
+
+
+            <button type="submit" class="btn-auth">
+                Login
+            </button>
+
+        </form>
+
+        <div class="auth-footer">
+            Belum punya akun?
+            <a href="{{ url_for('auth.register') }}">Daftar sekarang</a>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
